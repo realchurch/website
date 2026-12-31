@@ -1,421 +1,151 @@
+/* Generate bilingual static content from the existing, shared article data.
+ * Node built-ins only; no network, deploy, dependency install, or root legacy overwrite.
+ * All validation and rendering happen before writes. Run from any working directory.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { articles } from '../js/data/articles.js';
 
-const root = '/Users/peter/Documents/GitHub/realchurch';
-const koRoot = path.join(root, 'ko');
-const SITE_URL = 'https://jonginchoi.com';
-const OG_IMAGE = `${SITE_URL}/images/profile.png`;
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
-const KEYWORDS_EN = [
-  'Rev. Choi Jong-in',
-  'Christian pastor',
-  'pastor emeritus',
-  'theologian',
-  'pastoral care',
-  'Christian books',
-  'theology',
-  'worship',
-  'faith',
-  'suicide prevention',
-  'caregiving',
-  'caregiver guidance',
-  'Korean Christianity',
-];
-const KEYWORDS_KO = [
-  '최종인 목사',
-  '기독교',
-  '신학',
-  '목회',
-  '돌봄',
-  '자살 예방',
-  '암환자 돌봄',
-  '노년 커뮤니케이션',
-  '천국',
-  '예배',
-  '평화성결교회',
-];
-
-if (!fs.existsSync(koRoot)) fs.mkdirSync(koRoot, { recursive: true });
-
-const slugMap = {
-  article1: 'article-beings-in-heaven.html',
-  article2: 'article-caregiving-war.html',
-  article3: 'article-gray-rhino-moon.html',
-  article4: 'article-9-blessings-old-age.html'
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = 'https://jonginchoi.com';
+const PID = SITE + '/#person';
+const langs = ['ko', 'en'];
+const template = (lang, type) => fs.readFileSync(path.join(root, 'scripts/templates', lang + '-' + type + '.html.tmpl'), 'utf8');
+const escape = value => String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+const json = value => JSON.stringify({'@context':'https://schema.org','@graph':value},null,2).replaceAll('</','<\\/');
+const absolute = (l,f) => SITE + (l === 'ko' && f === 'index.html' ? '/' : '/' + l + '/' + f);
+const special = {1:'beings-in-heaven',2:'caregiving-war',3:'gray-rhino-moon',4:'9-blessings-old-age'};
+const number = a => {
+  const m = /^article([1-9]\d*)$/.exec(a.id);
+  if (!m) throw new Error('Invalid article id: ' + a.id);
+  return Number(m[1]);
 };
-
-function pageNameFor(id) {
-  if (slugMap[id]) return slugMap[id];
-  const num = id.replace('article', '');
-  return `article-${num}.html`;
-}
-
-function escapeHtml(s = '') {
-  return s
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
-
-function stripHtml(s = '') {
-  return s.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
-function descFrom(article, lang) {
-  const excerpt = article?.[lang]?.excerpt || '';
-  const content = stripHtml(article?.[lang]?.content || '');
-  const raw = excerpt || content;
-  return raw.slice(0, 155);
-}
-
-function absolute(lang, file) {
-  return lang === 'ko'
-    ? `${SITE_URL}/ko/${file}`
-    : `${SITE_URL}/en/${file}`;
-}
-
-function articleHtml(article, lang, file) {
-  const isKo = lang === 'ko';
-  const t = article[lang];
-  const otherFile = file;
-  const selfUrl = absolute(lang, file);
-  const enUrl = absolute('en', otherFile);
-  const koUrl = absolute('ko', otherFile);
-  const canonical = isKo ? koUrl : enUrl;
-  const otherUrl = isKo ? `/en/${otherFile}` : `/ko/${otherFile}`;
-  const backUrl = isKo ? 'articles.html' : 'articles.html';
-  const css = isKo ? '../css/styles.css' : 'css/styles.css';
-  const js = isKo ? '../js/main.js' : 'js/main.js';
-  const icon = isKo ? '../favicon.png' : 'favicon.png';
-  const home = isKo ? 'index.html' : 'index.html';
-  const books = isKo ? 'books.html' : 'books.html';
-  const about = isKo ? 'about.html' : 'about.html';
-  const author = t.author || (isKo ? '최종인 목사' : 'Rev. Choi Jong-in');
-  const date = t.date || '';
-  const title = t.title || article.en.title || article.id;
-  const description = escapeHtml(descFrom(article, lang));
-  const ogLocale = isKo ? 'ko_KR' : 'en_US';
-  const ogAltLocale = isKo ? 'en_US' : 'ko_KR';
-  const languageName = isKo ? 'English' : '한국어';
-  const backText = isKo ? '← 칼럼 목록으로' : '← Back to Articles';
-  const keywordContent = isKo
-    ? `${KEYWORDS_KO.join(', ')}, ${title}`
-    : `${KEYWORDS_EN.join(', ')}, ${title}`;
-
-  return `<!DOCTYPE html>
-<html lang="${isKo ? 'ko' : 'en'}">
-
-<head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GXR5DWRT70"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-GXR5DWRT70');
-    </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${escapeHtml(title)} | ${isKo ? '최종인 목사' : 'Rev. Choi Jong-in'}</title>
-    <meta name="description" content="${description}">
-    <meta name="author" content="${isKo ? '최종인 목사' : 'Rev. Choi Jong-in'}">
-
-    <link rel="canonical" href="${canonical}">
-    <link rel="alternate" hreflang="en" href="${enUrl}">
-    <link rel="alternate" hreflang="ko" href="${koUrl}">
-    <link rel="alternate" hreflang="x-default" href="${enUrl}">
-
-    <link rel="icon" type="image/png" href="${icon}">
-
-    <meta property="og:title" content="${escapeHtml(title)}">
-    <meta property="og:description" content="${description}">
-    <meta property="og:image" content="${OG_IMAGE}">
-    <meta property="og:url" content="${selfUrl}">
-    <meta property="og:type" content="article">
-    <meta property="og:locale" content="${ogLocale}">
-    <meta property="og:locale:alternate" content="${ogAltLocale}">
-    <meta name="keywords" content="${escapeHtml(keywordContent)}">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${escapeHtml(title)}">
-    <meta name="twitter:description" content="${description}">
-    <meta name="twitter:image" content="${OG_IMAGE}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${css}">
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      "headline": ${JSON.stringify(title)},
-      "description": ${JSON.stringify(stripHtml(descFrom(article, lang)))},
-      "keywords": ${JSON.stringify(escapeHtml(keywordContent))},
-      "author": {"@type": "Person", "name": ${JSON.stringify(isKo ? '최종인 목사' : 'Rev. Choi Jong-in')}},
-      "inLanguage": ${JSON.stringify(isKo ? 'ko' : 'en')},
-      "mainEntityOfPage": ${JSON.stringify(selfUrl)}
-    }
-    </script>
-
-    <style>
-        .article-header { padding: 4rem 0 2rem; border-bottom: 1px solid rgba(74, 59, 50, 0.1); }
-        .article-title { font-size: 2.5rem; margin-bottom: 1rem; line-height: 1.2; }
-        .article-meta { color: #888; font-size: 0.9rem; margin-bottom: 2rem; }
-        .article-content { max-width: 800px; margin: 0 auto; padding: 3rem 0; font-size: 1.1rem; line-height: 1.8; }
-        .article-content h2 { font-size: 1.8rem; margin: 2.5rem 0 1rem; color: var(--primary-color); }
-        .article-content p { margin-bottom: 1.5rem; }
-        .article-content ul { margin-bottom: 1.5rem; padding-left: 2rem; }
-        .back-link { display: inline-block; margin-bottom: 2rem; color: var(--accent-color); text-decoration: none; font-weight: bold; }
-        .back-link:hover { text-decoration: underline; }
-    </style>
-</head>
-
-<body>
-    <header>
-        <div class="container">
-            <nav>
-                <div class="logo">${isKo ? '최종인 목사' : 'Rev. Choi Jong-in'}</div>
-                <div class="hamburger"><span></span><span></span><span></span></div>
-                <ul class="nav-links">
-                    <li><a href="${home}">${isKo ? '홈' : 'Home'}</a></li>
-                    <li><a href="${books}">${isKo ? '저서' : 'Books'}</a></li>
-                    <li><a href="${backUrl}" class="active">${isKo ? '칼럼' : 'Articles'}</a></li>
-                    <li><a href="${about}">${isKo ? '소개' : 'About'}</a></li>
-                    <li><a href="${otherUrl}" hreflang="${isKo ? 'en' : 'ko'}" lang="${isKo ? 'en' : 'ko'}">${languageName}</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-
-    <main>
-        <section class="article-header">
-            <div class="container">
-                <a href="${backUrl}" class="back-link">${backText}</a>
-                <h1 class="article-title">${escapeHtml(title)}</h1>
-                <div class="article-meta">${escapeHtml(author)}${date ? ` | ${escapeHtml(date)}` : ''}</div>
-            </div>
-        </section>
-
-        <section class="article-content">
-            <div class="container">
-                ${t.content || ''}
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2026 ${isKo ? '최종인 목사' : 'Rev. Choi Jong-in'}. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script type="module" src="${js}"></script>
-</body>
-
-</html>
-`;
-}
-
-const sorted = [...articles].reverse();
-
-for (const a of sorted) {
-  const file = pageNameFor(a.id);
-  fs.writeFileSync(path.join(root, file), articleHtml(a, 'en', file));
-  fs.writeFileSync(path.join(koRoot, file), articleHtml(a, 'ko', file));
-}
-
-function listPage(lang) {
-  const isKo = lang === 'ko';
-  const filePrefix = isKo ? 'ko/' : 'en/';
-  const selfUrl = absolute(lang, 'articles.html');
-  const enUrl = absolute('en', 'articles.html');
-  const koUrl = absolute('ko', 'articles.html');
-  const listKeywordContent = isKo
-    ? `${KEYWORDS_KO.join(', ')}, 신앙 칼럼, 목회 칼럼`
-    : `${KEYWORDS_EN.join(', ')}, Christian reflections, ministry articles`;
-  const css = isKo ? '../css/styles.css' : 'css/styles.css';
-  const js = isKo ? '../js/main.js' : 'js/main.js';
-  const icon = isKo ? '../favicon.png' : 'favicon.png';
-  const langLink = isKo ? '/en/articles.html' : '/ko/articles.html';
-  const langLabel = isKo ? 'English' : '한국어';
-
-  const items = sorted.map((a) => {
-    const f = pageNameFor(a.id);
-    const t = a[lang];
-    return `                    <article class="article-item">\n                        <span class="article-date">${escapeHtml(t.date || '')}</span>\n                        <h2 class="article-title"><a href="${f}">${escapeHtml(t.title || a.id)}</a></h2>\n                        <p class="article-excerpt">${escapeHtml(t.excerpt || '')}</p>\n                        <a href="${f}" class="read-more">${isKo ? '전체 읽기 &rarr;' : 'Read Full Article &rarr;'}</a>\n                    </article>`;
-  }).join('\n\n');
-
-  const listSchema = sorted.map((a, i) => {
-    const f = pageNameFor(a.id);
-    return `        {"@type":"ListItem","position":${i + 1},"url":"${SITE_URL}/${filePrefix}${f}","name":${JSON.stringify((a[lang].title || a.id))}}`;
-  }).join(',\n');
-
-  return `<!DOCTYPE html>
-<html lang="${isKo ? 'ko' : 'en'}">
-
-<head>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GXR5DWRT70"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-        gtag('config', 'G-GXR5DWRT70');
-    </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${isKo ? '최종인 목사 칼럼' : 'Articles by Rev. Choi Jong-in'}</title>
-    <meta name="description" content="${isKo ? '신앙, 신학, 돌봄 사역, 그리스도인의 삶에 관한 최종인 목사의 칼럼 모음.' : 'Articles and reflections by Rev. Choi Jong-in on Christian faith, theology, caregiving, and ministry.'}">
-    <meta name="author" content="${isKo ? '최종인 목사' : 'Rev. Choi Jong-in'}">
-
-    <link rel="canonical" href="${selfUrl}">
-    <link rel="alternate" hreflang="en" href="${enUrl}">
-    <link rel="alternate" hreflang="ko" href="${koUrl}">
-    <link rel="alternate" hreflang="x-default" href="${enUrl}">
-
-    <link rel="icon" type="image/png" href="${icon}">
-
-    <meta property="og:title" content="${isKo ? '최종인 목사 칼럼' : 'Articles by Rev. Choi Jong-in'}">
-    <meta property="og:description" content="${isKo ? '신앙과 목회에 관한 칼럼과 묵상.' : 'Theology and ministry articles by Rev. Choi Jong-in.'}">
-    <meta property="og:image" content="${OG_IMAGE}">
-    <meta property="og:url" content="${selfUrl}">
-    <meta property="og:type" content="website">
-    <meta name="keywords" content="${escapeHtml(listKeywordContent)}">
-
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="${isKo ? '최종인 목사 칼럼' : 'Articles by Rev. Choi Jong-in'}">
-    <meta name="twitter:description" content="${isKo ? '신앙과 목회에 관한 칼럼과 묵상.' : 'Theology and ministry articles by Rev. Choi Jong-in.'}">
-    <meta name="twitter:image" content="${OG_IMAGE}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="${css}">
-    <style>
-        .article-list { max-width: 800px; margin: 0 auto; }
-        .article-item { margin-bottom: 4rem; border-bottom: 1px solid rgba(74, 59, 50, 0.1); padding-bottom: 2rem; }
-        .article-item:last-child { border-bottom: none; }
-        .article-date { font-size: 0.9rem; color: #888; margin-bottom: 0.5rem; display: block; }
-        .article-title { font-size: 2rem; margin-bottom: 1rem; }
-        .article-excerpt { font-size: 1.1rem; margin-bottom: 1.5rem; }
-        .read-more { color: var(--accent-color); font-weight: bold; text-decoration: none; }
-        .read-more:hover { text-decoration: underline; }
-    </style>
-
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ItemList",
-      "itemListElement": [
-${listSchema}
-      ]
-    }
-    </script>
-</head>
-
-<body>
-    <header>
-        <div class="container">
-            <nav>
-                <div class="logo">${isKo ? '최종인 목사' : 'Rev. Choi Jong-in'}</div>
-                <div class="hamburger"><span></span><span></span><span></span></div>
-                <ul class="nav-links">
-                    <li><a href="index.html">${isKo ? '홈' : 'Home'}</a></li>
-                    <li><a href="books.html">${isKo ? '저서' : 'Books'}</a></li>
-                    <li><a href="articles.html" class="active">${isKo ? '칼럼' : 'Articles'}</a></li>
-                    <li><a href="about.html">${isKo ? '소개' : 'About'}</a></li>
-                    <li><a href="${langLink}" hreflang="${isKo ? 'en' : 'ko'}" lang="${isKo ? 'en' : 'ko'}">${langLabel}</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-
-    <main>
-        <section class="hero" style="padding-bottom: 2rem;">
-            <div class="container">
-                <h1>${isKo ? '칼럼 &amp; 묵상' : 'Articles &amp; Reflections'}</h1>
-                <p>${isKo ? '신앙, 목회, 그리고 그리스도인의 삶에 대한 글.' : 'Thoughts on theology, culture, and Christian life.'}</p>
-            </div>
-        </section>
-
-        <section style="padding: 4rem 0;">
-            <div class="container">
-                <div class="article-list">
-${items}
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2026 ${isKo ? '최종인 목사' : 'Rev. Choi Jong-in'}. All rights reserved.</p>
-        </div>
-    </footer>
-
-    <script type="module" src="${js}"></script>
-</body>
-
-</html>
-`;
-}
-
-fs.writeFileSync(path.join(root, 'articles.html'), listPage('en'));
-fs.writeFileSync(path.join(koRoot, 'articles.html'), listPage('ko'));
-
-const staticPages = [
-  'index.html',
-  'books.html',
-  'articles.html',
-  'about.html'
+const filename = a => 'article-' + (special[number(a)] || number(a)) + '.html';
+const topics = [
+  ['well-dying','웰다잉과 죽음 준비','Well-dying and end-of-life',[43,37,38,39,40,41]],
+  ['suicide-prevention','자살 예방과 교회 돌봄','Suicide prevention and pastoral care',[30,31,32,33,34,35,36]],
+  ['worship','예배와 교회','Worship and church',[25,26,27,28,29]],
+  ['aging','노년과 커뮤니케이션','Aging and communication',[20,21,22,23,24,4]],
+  ['caregiving','간병과 돌봄','Caregiving',[15,16,17,18,19,2]],
+  ['stewardship','청지기와 재정','Stewardship and finances',[10,11,12,13,14,42]],
+  ['faith','천국과 신앙','Heaven and faith',[5,6,7,8,9,1]],
+  ['crisis','위기와 사회','Crisis and society',[3]]
 ];
-
-const bookPages = [
-  'book-hospice-guide',
-  'book-luke-end-of-life',
-  'book-christian-spirituality',
-  'book-dementia-worship',
-  'book-cancer-church',
-  'book-welldying-coaching',
-  'book-daniel-confidence',
-  'book-elder-care-ethics'
-];
-
-const urlEntries = [];
-for (const p of staticPages) {
-  urlEntries.push(`  <url>\n    <loc>${SITE_URL}/en/${p}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>${p === 'articles.html' ? 'weekly' : 'monthly'}</changefreq>\n    <priority>${p === 'index.html' ? '1.0' : p === 'about.html' ? '0.8' : '0.9'}</priority>\n  </url>`);
-}
+const sorted = [...articles].sort((a,b)=>number(b)-number(a));
+if (new Set(sorted.map(filename)).size !== sorted.length) throw new Error('Duplicate article URL');
 for (const a of sorted) {
-  const f = pageNameFor(a.id);
-  urlEntries.push(`  <url>\n    <loc>${SITE_URL}/en/${f}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
+  if (topics.filter(t=>t[3].includes(number(a))).length !== 1) throw new Error('Assign exactly one topic to '+a.id);
+  for (const l of langs) for (const k of ['title','excerpt','author','date','content'])
+    if (typeof a[l]?.[k] !== 'string' || !a[l][k].trim()) throw new Error('Missing '+l+'/'+a.id+'/'+k);
 }
-for (const p of staticPages) {
-  urlEntries.push(`  <url>\n    <loc>${SITE_URL}/ko/${p}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>${p === 'articles.html' ? 'weekly' : 'monthly'}</changefreq>\n    <priority>${p === 'index.html' ? '1.0' : p === 'about.html' ? '0.8' : '0.9'}</priority>\n  </url>`);
-}
-for (const a of sorted) {
-  const f = pageNameFor(a.id);
-  urlEntries.push(`  <url>\n    <loc>${SITE_URL}/ko/${f}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
-}
-
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries.join('\n')}\n</urlset>\n`;
-fs.writeFileSync(path.join(root, 'sitemap.xml'), sitemap);
-
-for (const p of bookPages) {
-  for (const lang of ['en', 'ko']) {
-    urlEntries.push(`  <url>\n    <loc>${SITE_URL}/${lang}/${p}.html</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>yearly</changefreq>\n    <priority>0.7</priority>\n  </url>`);
+const group = a => topics.find(t=>t[3].includes(number(a)));
+const authorRef = () => ({'@id':PID});
+const label = (l,t) => t[l==='ko'?1:2];
+function iso(s) {
+  let m = /^(\d{4})년\s*(\d+)월\s*(\d+)일$/.exec(s);
+  let y,mo,d;
+  if (m) [,y,mo,d]=m;
+  else {
+    m = /^([A-Z][a-z]+) (\d{1,2}), (\d{4})$/.exec(s);
+    if (!m) return null;
+    const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    y=m[3];mo=months.indexOf(m[1])+1;d=m[2];if(!mo)return null;
   }
+  const result=[String(y),String(mo).padStart(2,'0'),String(d).padStart(2,'0')].join('-');
+  const dt=new Date(result+'T00:00:00Z');
+  return Number.isFinite(dt.valueOf())&&dt.toISOString().slice(0,10)===result?result:null;
 }
-
-const mapEntries = Object.fromEntries(articles.map((a) => [a.id, pageNameFor(a.id)]));
-const loaderPath = path.join(root, 'js', 'article-loader.js');
-const loader = fs.readFileSync(loaderPath, 'utf8');
-const nextLoader = loader.replace(
-  /const articlePathMap = \{[\s\S]*?\};/,
-  `const articlePathMap = ${JSON.stringify(mapEntries, null, 4)};`
-);
-fs.writeFileSync(loaderPath, nextLoader);
-
-console.log(`Generated ${articles.length} EN + ${articles.length} KO article pages.`);
+const tagDate=(s,cls='')=>iso(s)?`<time${cls?' class="'+cls+'"':''} datetime="${iso(s)}">${escape(s)}</time>`:`<span${cls?' class="'+cls+'"':''}>${escape(s)}</span>`;
+function shared(l) {
+  const source=fs.readFileSync(path.join(root,l,'about.html'),'utf8');
+  const m=/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(source);
+  if(!m)throw new Error('Missing profile graph: '+l);
+  const graph=JSON.parse(m[1])['@graph'];
+  const p=graph.find(n=>n['@id']===PID && n['@type']==='Person');
+  const w=graph.find(n=>n['@id']===SITE+'/#website' && n['@type']==='WebSite');
+  if(!p||!w)throw new Error('Missing stable Person/WebSite nodes');
+  return [p,w];
+}
+function page(l,f,title,description,kind='WebPage') {
+  const u=absolute(l,f);
+  return {'@type':kind,'@id':u+'#webpage',url:u,name:title,description,inLanguage:l,isPartOf:{'@id':SITE+'/#website'},about:authorRef()};
+}
+function substitute(t, data) {
+  return t.replace(/\{\{([A-Z_]+)\}\}/g,(_,k)=>{
+    if(!Object.hasOwn(data,k))throw new Error('Missing template token '+k);
+    return data[k];
+  });
+}
+const output = new Map();
+for (const l of langs) {
+  const ko=l==='ko', author=ko?'최종인 목사':'Rev. Choi Jong-in', common=shared(l);
+  for (const a of sorted) {
+    const f=filename(a), t=a[l], topic=group(a), date=iso(t.date), u=absolute(l,f);
+    const historical=topic[0]==='suicide-prevention';
+    const description=historical?(ko?`최종인 목사의 ${date?date.slice(0,4)+'년 ':''}목회적 칼럼. 자살 예방과 교회의 돌봄에 관한 글이며 당시의 사회적 맥락을 반영합니다.`:`A ${date?date.slice(0,4)+' ':''}pastoral column by Rev. Choi Jong-in on suicide prevention and church care, reflecting its publication context.`):t.excerpt;
+    const duplicate=sorted.filter(b=>b[l].title===t.title).length>1;
+    const displayTitle=t.title+(duplicate&&date?' ('+date+')':'');
+    const title=displayTitle+' | '+author;
+    const graphPage=page(l,f,t.title,description);graphPage.mainEntity={'@id':u+'#article'};
+    const article={'@type':'BlogPosting','@id':u+'#article',headline:t.title,description,author:authorRef(),inLanguage:l,mainEntityOfPage:{'@id':u+'#webpage'},url:u,articleSection:label(l,topic)};
+    if(date)article.datePublished=date;
+    // Published source uses h3 without h2 on some pages. Promote only in that case.
+    const content=/<h2\b/i.test(t.content)?t.content:t.content.replace(/<(\/?)[hH]3(?=[\s>])/g,'<$1h2');
+    const related=sorted.filter(b=>b!==a&&group(b)===topic).slice(0,2);
+    const relatedHtml=`<h2>${ko?'관련 칼럼':'Related articles'}</h2>`+(related.length?`<ul>${related.map(b=>`<li><a href="${filename(b)}">${escape(b[l].title)}</a></li>`).join('')}</ul>`:'')+`<a href="articles.html#${topic[0]}">${escape(label(l,topic))} ${ko?'칼럼 목록':'articles'}</a>`;
+    const note=historical?`<p class="source-note">${ko?'이 글은 발표 당시의 목회적 칼럼이며, 통계와 제도는 이후 달라졌을 수 있습니다.':'This is a pastoral column from its original publication period. Statistics and policies may have changed.'}</p>`:'';
+    output.set(l+'/'+f,substitute(template(l,'article'),{
+      TITLE:escape(title),SOCIAL_TITLE:escape(duplicate?title:t.title),HEADLINE:escape(t.title),
+      DESCRIPTION:escape(description),KEYWORDS:escape([author,label(l,topic),t.title].join(', ')),
+      URL:u,KO_URL:absolute('ko',f),EN_URL:absolute('en',f),X_DEFAULT_URL:absolute('ko',f),OTHER_PATH:'/'+(ko?'en':'ko')+'/'+f,
+      SCHEMA:json([...common,graphPage,article]),BYLINE:`<a href="about.html">${escape(t.author)}</a> | ${tagDate(t.date)}`,
+      NOTE:note,CONTENT:content,RELATED:relatedHtml
+    }));
+  }
+  const listUrl=absolute(l,'articles.html'),pageTitle=ko?'칼럼 & 묵상':'Articles & Reflections';
+  const listDesc=ko?'신앙, 신학, 돌봄 사역, 그리스도인의 삶에 관한 최종인 목사의 칼럼 모음.':'Articles and reflections by Rev. Choi Jong-in on Christian faith, theology, caregiving, and ministry.';
+  const entries=[];
+  const groups=topics.map(topic=>{
+    const cards=sorted.filter(a=>group(a)===topic).map(a=>{
+      const t=a[l],f=filename(a), title=t.title+(sorted.filter(b=>b[l].title===t.title).length>1?' ('+t.date+')':'');
+      entries.push({'@type':'ListItem',position:entries.length+1,url:absolute(l,f),name:title});
+      return `<article class="article-item">
+        ${tagDate(t.date,'article-date')}
+        <h3 class="article-title"><a href="${f}">${escape(title)}</a></h3>
+        <p class="article-excerpt">${escape(t.excerpt)}</p>
+        <a href="${f}" class="read-more">${ko?'전체 읽기':'Read Full Article'} →</a>
+      </article>`;
+    });
+    return `<section id="${topic[0]}" class="topic-group"><h2 class="topic-heading">${escape(label(l,topic))}</h2>${cards.join('\n')}</section>`;
+  });
+  output.set(l+'/articles.html',substitute(template(l,'articles'),{
+    SCHEMA:json([...common,page(l,'articles.html',pageTitle,listDesc,'CollectionPage'),{'@type':'ItemList','@id':listUrl+'#list',itemListElement:entries}]),
+    TOPIC_NAV:topics.map(t=>`<a href="#${t[0]}">${escape(label(l,t))}</a>`).join(''),ARTICLE_LIST:groups.join('\n')
+  }));
+}
+// Canonical sitemap from all actual bilingual pages AND newly generated pages.
+// Validate both translations and the eight original book slugs before writing anything.
+const originals=['hospice-guide','luke-end-of-life','christian-spirituality','dementia-worship','cancer-church','welldying-coaching','daniel-confidence','elder-care-ethics'];
+const pathsByLang=Object.fromEntries(langs.map(l=>[l,new Set([
+  ...fs.readdirSync(path.join(root,l)).filter(f=>f.endsWith('.html') && f!=='article.html'),
+  ...[...output.keys()].filter(p=>p.startsWith(l+'/')).map(p=>p.split('/')[1])
+])]));
+for (const l of langs) {
+  for (const f of pathsByLang[l]) if(!pathsByLang[l==='ko'?'en':'ko'].has(f))throw new Error('Missing bilingual peer for '+l+'/'+f);
+  for(const f of originals)if(!pathsByLang[l].has('book-'+f+'.html'))throw new Error('Missing original book URL: '+l+'/'+f);
+  for(const f of pathsByLang[l])if(f.startsWith('article-')&&!output.has(l+'/'+f))throw new Error('Stale article without source data: '+l+'/'+f);
+}
+const sitemap=['<?xml version="1.0" encoding="UTF-8"?>','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'];
+for(const f of [...pathsByLang.ko].sort())for(const l of langs){
+  sitemap.push('  <url>',`    <loc>${absolute(l,f)}</loc>`,...['ko','en','x-default'].map(a=>`    <xhtml:link rel="alternate" hreflang="${a}" href="${absolute(a==='x-default'?'ko':a,f)}"/>`),'  </url>');
+}
+sitemap.push('</urlset>','');
+output.set('sitemap.xml',sitemap.join('\n'));
+let changed=0;
+for(const [relative,contents] of output){
+  const target=path.join(root,relative);
+  if(fs.existsSync(target)&&fs.readFileSync(target,'utf8')===contents)continue;
+  fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,contents);changed++;
+}
+console.log(`Generated ${sorted.length} KO + ${sorted.length} EN articles, 2 lists, ${pathsByLang.ko.size*2} canonical URLs including ${[...pathsByLang.ko].filter(f=>f.startsWith('book-')).length*2} book URLs; ${changed} files changed.`);

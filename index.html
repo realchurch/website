@@ -1,48 +1,169 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 
 <head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GXR5DWRT70"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-GXR5DWRT70');
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Redirecting to Korean</title>
-    <meta name="robots" content="index,follow">
-    <link rel="canonical" href="https://jonginchoi.com/">
-    <script>
-        (function () {
-            const setLanguage = (lang) => {
-                localStorage.setItem('siteLang', lang);
-                localStorage.setItem('preferredLang', lang);
-            };
+    <title>최종인 목사 | 평화성결교회 목회자 및 저자</title>
+    <meta name="description" content="최종인 목사의 공식 웹사이트입니다. 신앙, 신학, 예배, 돌봄 사역, 노년 사역, 자살 예방, 암환자 돌봄에 대한 저서와 칼럼을 제공합니다.">
+    <meta name="author" content="최종인 목사">
+    <meta name="keywords" content="최종인 목사,평화성결교회,기독교,신학,목회,돌봄 사역,노년 커뮤니케이션,암환자 돌봄,자살 예방,천국,책,칼럼">
 
-            const params = new URLSearchParams(window.location.search);
-            const force = params.get('lang');
-            if (force === 'en') {
-                setLanguage('en');
-                window.location.replace('/en/index.html');
-                return;
-            }
+    <link rel="icon" type="image/png" href="/favicon.png">
 
-            if (force === 'ko') {
-                setLanguage('ko');
-                window.location.replace('/ko/index.html');
-                return;
-            }
+    <meta property="og:title" content="최종인 목사 | 목회자, 저자, 신학자">
+    <meta property="og:description" content="최종인 목사의 저서, 목회적 글, 신앙과 돌봄에 관한 글을 제공합니다.">
+    <meta property="og:image" content="https://jonginchoi.com/images/profile.png">
+    <meta property="og:url" content="https://jonginchoi.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="최종인 목사">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:locale:alternate" content="en_US">
 
-            const preferredLang =
-                localStorage.getItem('preferredLang') ||
-                localStorage.getItem('siteLang');
-            if (preferredLang === 'en') {
-                window.location.replace('/en/index.html');
-                return;
-            }
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="최종인 목사 | 목회자, 저자, 신학자">
+    <meta name="twitter:description" content="최종인 목사의 저서, 목회적 글, 신앙과 돌봄에 관한 글을 제공합니다.">
+    <meta name="twitter:image" content="https://jonginchoi.com/images/profile.png">
 
-            window.location.replace('/ko/index.html');
-        })();
-    </script>
-</head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&amp;family=Playfair+Display:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
 
-<body>
-    <p>언어 설정이 적용되지 않았습니다. <a href="/ko/index.html">한국어로 이동</a> / <a href="/en/index.html">English</a></p>
-</body>
+    <link rel="canonical" href="https://jonginchoi.com/"><link rel="alternate" hreflang="ko" href="https://jonginchoi.com/"><link rel="alternate" hreflang="en" href="https://jonginchoi.com/en/index.html"><link rel="alternate" hreflang="x-default" href="https://jonginchoi.com/"><script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://jonginchoi.com/#person",
+      "name": "최종인",
+      "alternateName": [
+        "최종인 목사",
+        "Choi Jong-in",
+        "Rev. Choi Jong-in"
+      ],
+      "url": "https://jonginchoi.com/",
+      "jobTitle": "평화성결교회 원로목사",
+      "image": "https://jonginchoi.com/images/profile.png",
+      "email": "commission@naver.com",
+      "alumniOf": [
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "Chung-Ang University"
+        },
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "Seoul Theological University"
+        },
+        {
+          "@type": "CollegeOrUniversity",
+          "name": "United Theological Seminary"
+        }
+      ],
+      "affiliation": {
+        "@type": "Organization",
+        "name": "평화성결교회",
+        "alternateName": "Peace Church"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://jonginchoi.com/#website",
+      "name": "최종인 목사 | Rev. Choi Jong-in",
+      "url": "https://jonginchoi.com/",
+      "inLanguage": [
+        "ko",
+        "en"
+      ],
+      "publisher": {
+        "@id": "https://jonginchoi.com/#person"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://jonginchoi.com/#webpage",
+      "url": "https://jonginchoi.com/",
+      "name": "믿음, 지혜,그리고 소망을 나누며",
+      "description": "최종인 목사의 공식 웹사이트입니다. 신앙, 신학, 예배, 돌봄 사역, 노년 사역, 자살 예방, 암환자 돌봄에 대한 저서와 칼럼을 제공합니다.",
+      "inLanguage": "ko",
+      "isPartOf": {
+        "@id": "https://jonginchoi.com/#website"
+      },
+      "about": {
+        "@id": "https://jonginchoi.com/#person"
+      }
+    }
+  ]
+}
+</script></head>
+
+<body class="improved-site" data-language-entry="true">
+    <a href="#main-content" class="skip-link">본문 바로가기</a><header>
+        <div class="container">
+            <nav aria-label="주 메뉴">
+                <div class="logo">최종인 목사</div>
+                <button class="hamburger" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="메뉴"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+                <ul class="nav-links" id="primary-menu">
+                    <li><a href="/" class="active" aria-current="page">홈</a></li>
+                    <li><a href="/ko/books.html">저서</a></li>
+                    <li><a href="/ko/articles.html">칼럼</a></li>
+                    <li><a href="/ko/about.html">소개</a></li>
+                    <li><a href="/en/index.html" hreflang="en" lang="en">English</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <section class="hero">
+            <div class="container">
+                <h1>믿음, 지혜,<br>그리고 소망을 나누며</h1>
+                <p>이곳에서 최종인 목사의 저서, 칼럼, 그리고 목회적 묵상을 만나보실 수 있습니다.</p>
+                <p class="identity-summary">최종인 목사는 평화성결교회 원로목사이자 저자입니다. 노년 사역, 호스피스, 웰다잉, 교회 돌봄 사역과 기독교 신앙을 주제로 저술해 왔습니다.</p><a href="/ko/books.html" class="btn">저서 보기</a>
+            <a href="/ko/about.html" class="secondary-link">목사 소개</a></div>
+        </section>
+
+        <section class="featured-books">
+            <div class="container">
+                <h2 class="section-title">주요 저서</h2>
+                <div class="book-grid">
+                    <article class="book-card">
+                        <img src="/images/books/book1.jpg" alt="회색 코뿔소 앞에 선 다윗 표지" class="book-cover" loading="lazy" width="458" height="641">
+                        <h3 class="book-title">회색 코뿔소 앞에 선 다윗</h3>
+                        <p class="book-desc">현대 사회의 위기를 다윗의 지혜로 해석하고 대응하는 통찰.</p>
+                        <a href="https://product.kyobobook.co.kr/detail/S000001557847" target="_blank" rel="noopener noreferrer" class="btn">더 보기</a>
+                    <a href="/ko/book-gray-rhino.html" class="secondary-link">도서 소개</a></article>
+                    <article class="book-card">
+                        <img src="/images/books/book2.jpg" alt="천국 큐레이팅 표지" class="book-cover" loading="lazy" width="458" height="651">
+                        <h3 class="book-title">천국 큐레이팅</h3>
+                        <p class="book-desc">천국에 대한 성경적 이해와 소망을 담은 안내서.</p>
+                        <a href="https://product.kyobobook.co.kr/detail/S000208951666" target="_blank" rel="noopener noreferrer" class="btn">더 보기</a>
+                    <a href="/ko/book-heaven-curation.html" class="secondary-link">도서 소개</a></article>
+                    <article class="book-card">
+                        <img src="/images/books/book3.jpg" alt="암환자 돌봄사역 표지" class="book-cover" loading="lazy" width="852" height="1200">
+                        <h3 class="book-title">암환자 돌봄사역</h3>
+                        <p class="book-desc">암환자와 가족을 위한 교회의 실천적 돌봄 사역 가이드.</p>
+                        <a href="https://www.yes24.com/product/goods/122108979" target="_blank" rel="noopener noreferrer" class="btn">더 보기</a>
+                    <a href="/ko/book-cancer-care-ministry.html" class="secondary-link">도서 소개</a></article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 최종인 목사. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/site-ui.js" defer></script></body>
 
 </html>
