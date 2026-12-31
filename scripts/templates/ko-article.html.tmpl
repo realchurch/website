@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-GXR5DWRT70"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-GXR5DWRT70');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{TITLE}}</title>
+    <meta name="description" content="{{DESCRIPTION}}">
+    <meta name="author" content="최종인 목사">
+
+    <link rel="icon" type="image/png" href="../favicon.png">
+
+    <meta property="og:title" content="{{SOCIAL_TITLE}}">
+    <meta property="og:description" content="{{DESCRIPTION}}">
+    <meta property="og:image" content="https://jonginchoi.com/images/profile.png">
+    <meta property="og:url" content="{{URL}}">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="ko_KR">
+    <meta property="og:locale:alternate" content="en_US">
+    <meta name="keywords" content="{{KEYWORDS}}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{SOCIAL_TITLE}}">
+    <meta name="twitter:description" content="{{DESCRIPTION}}">
+    <meta name="twitter:image" content="https://jonginchoi.com/images/profile.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&amp;family=Playfair+Display:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/styles.css">
+
+    <style>
+        .article-header { padding: 4rem 0 2rem; border-bottom: 1px solid rgba(74, 59, 50, 0.1); }
+        .article-title { font-size: 2.5rem; margin-bottom: 1rem; line-height: 1.2; }
+        .article-meta { color: #888; font-size: 0.9rem; margin-bottom: 2rem; }
+        .article-content { max-width: 800px; margin: 0 auto; padding: 3rem 0; font-size: 1.1rem; line-height: 1.8; }
+        .article-content h2 { font-size: 1.8rem; margin: 2.5rem 0 1rem; color: var(--primary-color); }
+        .article-content p { margin-bottom: 1.5rem; }
+        .article-content ul { margin-bottom: 1.5rem; padding-left: 2rem; }
+        .back-link { display: inline-block; margin-bottom: 2rem; color: var(--accent-color); text-decoration: none; font-weight: bold; }
+        .back-link:hover { text-decoration: underline; }
+    </style>
+<link rel="canonical" href="{{URL}}"><link rel="alternate" hreflang="ko" href="{{KO_URL}}"><link rel="alternate" hreflang="en" href="{{EN_URL}}"><link rel="alternate" hreflang="x-default" href="{{X_DEFAULT_URL}}"><meta property="og:site_name" content="최종인 목사"><script type="application/ld+json">
+{{SCHEMA}}
+</script></head>
+
+<body class="improved-site">
+    <a href="#main-content" class="skip-link">본문 바로가기</a><header>
+        <div class="container">
+            <nav aria-label="주 메뉴">
+                <div class="logo">최종인 목사</div>
+                <button class="hamburger" type="button" aria-expanded="false" aria-controls="primary-menu" aria-label="메뉴"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></button>
+                <ul class="nav-links" id="primary-menu">
+                    <li><a href="/">홈</a></li>
+                    <li><a href="books.html">저서</a></li>
+                    <li><a href="articles.html" class="active">칼럼</a></li>
+                    <li><a href="about.html">소개</a></li>
+                    <li><a href="{{OTHER_PATH}}" hreflang="en" lang="en">English</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+        <section class="article-header">
+            <div class="container">
+                <a href="articles.html" class="back-link">← 칼럼 목록으로</a>
+                <h1 class="article-title">{{HEADLINE}}</h1>
+                <div class="article-meta">{{BYLINE}}</div>
+            </div>
+        </section>
+
+        {{NOTE}}<section class="article-content">
+            <div class="container">{{CONTENT}}</div>
+        </section>
+    <section class="related-articles container">{{RELATED}}</section></main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 최종인 목사. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/site-ui.js" defer></script></body>
+
+</html>

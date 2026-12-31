@@ -55,3 +55,33 @@ A script scaffold is provided in `scripts/translate_content.js`. This script is 
 3.  (Optional) Connect to a translation API (like Google Translate or DeepL) to automatically fill in the English content.
 
 To use it, you would need to install Node.js and configure an API key.
+
+## Static-page review maintenance (2026-12-31)
+
+The checked-in `ko/` and `en/` HTML files are served as-is; no site build is
+required at deployment. The root `index.html` is the Korean homepage with
+canonical URL `/`; the legacy `/ko/index.html` remains available and points
+to `/`. The English home is `/en/index.html`. Keep the root and Korean home
+content aligned.
+
+### Regenerate articles locally
+
+- Edit the shared source `js/data/articles-part1.js` or `articles-part2.js`.
+  Existing published article titles, bodies, excerpts, bylines and date labels
+  were compared with these data before migration.
+- Edit the localized templates in `scripts/templates/` for layout changes,
+  or the topic mapping in `scripts/generate-static-articles.mjs` for classification.
+  The generator reads stable Person and WebSite entities from the matching
+  biography page. A new article must be assigned to exactly one topic.
+- Run `node scripts/generate-static-articles.mjs` (Node 18+; no dependencies).
+  It regenerates both language directories (43 details each and two lists),
+  not the root legacy English routes or dynamic article templates.
+  It rebuilds the sitemap after validating all bilingual pages, including
+  the original sixteen book URLs and the eight newly added book URLs.
+  Publication dates come from the existing data, not the current build date.
+  A second identical run should report zero changed files.
+- When editing book/home/about pages, review both language versions and
+  regenerate the sitemap. Do not infer publication dates, ISBNs or translations
+  from an image or URL alone. Keep old routes. Do not publish without approval.
+
+No deploy workflow or external configuration is included in this review.
